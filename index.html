@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Presentación Interactiva</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #000;
+            overflow: hidden;
+        }
+        #slide-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+        }
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .slide video {
+            position: absolute;
+            width: 48%;
+            height: auto;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            z-index: 3;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            margin: 0 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="slide-container"></div>
+    <div id="controls">
+        <button onclick="prevSlide()">Anterior</button>
+        <button onclick="nextSlide()">Siguiente</button>
+    </div>
+
+    <script>
+        const slideContainer = document.getElementById('slide-container');
+        const totalSlides = 20;
+        const videoSlides = {
+             4: 'https://drive.google.com/uc?export=download&id=1Fb83oHRQW2NKaDGYG3G84sMir5ss2-ry',
+             8: 'https://drive.google.com/uc?export=download&id=1kHrP1gypqUVoFXykv0Y_-pVc-Tqn8i-b',
+             10: 'https://drive.google.com/uc?export=download&id=1ChmSK48IZ6GQhnrpEF3YYgPwxwylpzN9',
+             16: 'https://drive.google.com/uc?export=download&id=1wF1_yWheMVcQrY3QhBABiTdRdYnkIZyN',
+             17: 'https://drive.google.com/uc?export=download&id=1tVLGSM1iU7SfSeDaDbGD0DYLKvIhcRYv',
+             18: 'https://drive.google.com/uc?export=download&id=1VRdSDMooBTh2IrV2n1KzNupG9MucQJzO'
+        };
+
+        let slides = [];
+        for (let i = 1; i <= totalSlides; i++) {
+            const slide = document.createElement('div');
+            slide.className = 'slide';
+
+            const img = document.createElement('img');
+            img.src = `media/image${i}.jpg`;
+            slide.appendChild(img);
+
+        if (videoSlides[i]) {
+            const video = document.createElement('video');
+            video.src = videoSlides[i]; // ← CAMBIO AQUÍ
+            video.controls = true;
+            slide.appendChild(video);
+        }
+
+
+            slideContainer.appendChild(slide);
+            slides.push(slide);
+        }
+
+        let currentSlide = 0;
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.style.display = i === index ? 'block' : 'none';
+                const video = slide.querySelector('video');
+                if (video) {
+                    video.pause();
+                    video.currentTime = 0;
+                }
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            showSlide(currentSlide);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowRight') {
+                nextSlide();
+            } else if (event.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        showSlide(currentSlide);
+    </script>
+</body>
+</html>
